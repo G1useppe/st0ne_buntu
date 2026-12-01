@@ -17,16 +17,23 @@ if [[ "${INSTALL_ARKIME:-Y}" =~ ^[Nn] ]]; then
 fi
 
 ARKIME_VERSION=$(get_version arkime || true)
-[[ -z "$ARKIME_VERSION" ]] && ARKIME_VERSION="6.4.0"
+[[ -z "$ARKIME_VERSION" ]] && ARKIME_VERSION="6.9.2"
 ARKIME_PREFIX="/opt/arkime"
 
-# Detect Ubuntu release (e.g., 22.04 -> 2204, 24.04 -> 2404)
-UBUNTU_VER="2204"
+# Detect Ubuntu release and clamp non-LTS 26.x to 2604
+UBUNTU_VER="2604"
 if [[ -f /etc/os-release ]]; then
     UBUNTU_VER=$(. /etc/os-release && echo "${VERSION_ID//./}")
 elif command -v lsb_release &>/dev/null; then
     UBUNTU_VER=$(lsb_release -rs | tr -d '.')
 fi
+
+case "$UBUNTU_VER" in
+    2204|2404|2604) ;;
+    26*) UBUNTU_VER="2604" ;;
+    24*|25*) UBUNTU_VER="2404" ;;
+    *) UBUNTU_VER="2204" ;;
+esac
 
 # Detect CPU architecture (amd64 or arm64)
 ARCH=$(dpkg --print-architecture 2>/dev/null || echo "amd64")
